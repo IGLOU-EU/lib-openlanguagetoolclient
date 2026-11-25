@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { untyped } from "../test/helpers.js";
 import {
   addressProblem,
+  CHECK_SETTINGS,
   DEFAULTS,
   DETECT_LANGUAGE,
   MAX_IDLE_SECONDS,
@@ -89,6 +90,30 @@ describe("DEFAULTS", () => {
 
   it("leaves the language to the server", () => {
     expect(DEFAULTS.language).toBe(DETECT_LANGUAGE);
+  });
+});
+
+describe("CHECK_SETTINGS", () => {
+  // A host starts its own work over on the same settings a session starts over on, such as the
+  // checks of a selection, so both read this one list.
+  it("names every setting a check is built on", () => {
+    expect([...CHECK_SETTINGS].sort()).toEqual([
+      "idleSeconds",
+      "language",
+      "motherTongue",
+      "picky",
+      "preferredVariants",
+      "url",
+    ]);
+  });
+
+  it("leaves out the thickness of the mark, which only the host draws with", () => {
+    expect(CHECK_SETTINGS).not.toContain("underline");
+  });
+
+  it("names only settings there are", () => {
+    for (const key of CHECK_SETTINGS)
+      expect(Object.keys(DEFAULTS)).toContain(key);
   });
 });
 
