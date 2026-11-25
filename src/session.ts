@@ -19,7 +19,7 @@ import { createScheduler, type Scheduler } from "./scheduler.js";
 import {
   type AddressProblem,
   addressProblem,
-  DEFAULTS,
+  CHECK_SETTINGS,
   normalize,
   type Settings,
 } from "./settings.js";
@@ -60,12 +60,6 @@ export interface Session {
   /** Ends the session: nothing of it reaches the host any more. */
   dispose(): void;
 }
-
-// The thickness of the mark is drawn by the host alone. Every other setting is fixed into the check
-// or its scheduler when they are built, so a change to one of them builds them again.
-const CHECK_KEYS = (Object.keys(DEFAULTS) as (keyof Settings)[]).filter(
-  (key) => key !== "underline",
-);
 
 const GLOBAL_TIMERS: Required<SessionOptions>["timers"] = {
   setTimer: (callback, ms) => setTimeout(callback, ms),
@@ -186,8 +180,9 @@ export function createSession(
     settingsChanged() {
       if (disposed) return;
       const next = normalize(host.settings());
-      // By value, since the preferred variants are a list.
-      const same = CHECK_KEYS.every(
+      // By value, since the preferred variants are a list. The check and its scheduler are built on
+      // these settings, so a change to one of them builds them again.
+      const same = CHECK_SETTINGS.every(
         (key) => JSON.stringify(next[key]) === JSON.stringify(settings[key]),
       );
       settings = next;

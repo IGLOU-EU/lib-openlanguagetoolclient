@@ -55,6 +55,15 @@ export const DEFAULTS: Readonly<Settings> = {
   idleSeconds: 1.5,
 };
 
+/**
+ * The settings a check is built on: every one but the thickness of the mark, which only the host
+ * draws with. A change to one of them starts a session over, and whatever a host built on the same
+ * settings has to follow.
+ */
+export const CHECK_SETTINGS: readonly (keyof Settings)[] = (
+  Object.keys(DEFAULTS) as (keyof Settings)[]
+).filter((key) => key !== "underline");
+
 /** What keeps the address from being used, for the add-on to put into words. */
 export type AddressProblem = "missing" | "invalid" | "notHttp";
 
