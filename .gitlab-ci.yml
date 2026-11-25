@@ -1,0 +1,55 @@
+# CI of lib-openlanguagetoolclient.
+#
+# On the default branch and on merge requests: npm run check, the check
+# required before every commit, and nothing else.
+# On a version tag: the same check, then the publication of the version in
+# the package registry of this project, where the add-ons take it.
+#
+# No CI/CD variable is needed: the publication authenticates with the token
+# of its own job, and anyone installs from a public project without one.
+# How to release a version: CONTRIBUTING.md, section "Releasing".
+
+stages:
+  - check
+  - publish
+
+default:
+  image: node:24.14.0
+
+# A version tag, the only thing that ever publishes anything. The rule is
+# loose on purpose: a tag that only resembles a version starts the
+# publication, whose first step refuses it with the reason, instead of being
+# ignored in silence.
+.on_version_tag: &on_version_tag
+  if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+/
+
+check:
+  stage: check
+  script:
+    - npm ci
+    - npm run check
+  rules:
+    - *on_version_tag
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+publish:
+  stage: publish
+  rules:
+    - *on_version_tag
+  script:
+    # A published version is never replaced, so the tag and package.json
+    # must name the same one before anything is sent.
+    - VERSION="$(node -p "require('./package.json').version")"
+    - |
+      if [ "v$VERSION" != "$CI_COMMIT_TAG" ]; then
+        echo "The tag $CI_COMMIT_TAG is not the version $VERSION of package.json, as v$VERSION." >&2
+        exit 1
+      fi
+    - npm ci
+    # The registry of the scope and the token of this job, as the GitLab
+    # documentation gives them
+    # (https://docs.gitlab.com/user/packages/npm_registry/#publish-a-package-with-a-cicd-pipeline).
+    - echo "@iglou.eu:registry=https://${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/" > .npmrc
+    - echo "//${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}" >> .npmrc
+    - npm publish

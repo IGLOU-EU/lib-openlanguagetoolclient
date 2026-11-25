@@ -1,0 +1,46 @@
+{
+  "name": "@iglou.eu/lib-openlanguagetoolclient",
+  "version": "0.0.0",
+  "description": "The LanguageTool logic shared by the OpenLanguageToolClient add-ons, behind one contract each add-on implements",
+  "license": "LGPL-3.0-or-later",
+  "author": "Adrien Kara",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/iglou.eu/lib-openlanguagetoolclient.git"
+  },
+  "type": "module",
+  "publishConfig": {
+    "@iglou.eu:registry": "https://gitlab.com/api/v4/projects/89424613/packages/npm/"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "COPYING",
+    "COPYING.LESSER"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "test": "tsc -p tsconfig.json && vitest run",
+    "test:watch": "vitest",
+    "lint": "biome ci --error-on-warnings",
+    "format": "biome check --write",
+    "check": "npm test && npm run lint && npm run build && npm audit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.2",
+    "@types/node": "22.20.5",
+    "typescript": "7.0.2",
+    "vitest": "4.1.12"
+  }
+}

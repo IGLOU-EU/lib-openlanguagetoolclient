@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Adrien Kara
+//
+// The library and its tests as Node sees them: no DOM, the Node types only.
+// The tests run there. tsconfig.build.json compiles the library a second
+// time as a browser sees it, so the library can only use what both have, and
+// holds it to stricter rules than its tests.
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true,
+    // The oldest hosts, the Node of VS Code 1.93 and Thunderbird 128, both
+    // run all of ES2022. Holding lib to the same level keeps later APIs out
+    // of the code.
+    "target": "es2022",
+    "lib": ["es2022"],
+    // The compiled modules ship as they are, without a bundler. Node module
+    // resolution forces the explicit ".js" extensions a browser needs.
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "newLine": "lf",
+    "noEmit": true
+  },
+  "include": ["src", "test"]
+}

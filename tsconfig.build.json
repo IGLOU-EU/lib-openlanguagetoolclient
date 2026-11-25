@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Adrien Kara
+//
+// The library as an add-on imports it, compiled as a browser sees it: the
+// DOM types and no Node types. A Node API in the library fails this build,
+// a DOM API fails tsconfig.json, so the library runs in a WebExtension as in
+// the extension host of VS Code.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // What the library reads comes from a server and from stored settings,
+    // so an index or an optional property is never trusted to be there. The
+    // tests are not held to it: they index what they have just built.
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "lib": ["es2022", "dom"],
+    "types": [],
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}
