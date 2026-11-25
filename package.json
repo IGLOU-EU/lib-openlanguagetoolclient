@@ -1,6 +1,6 @@
 {
   "name": "@iglou.eu/lib-openlanguagetoolclient",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The LanguageTool logic shared by the OpenLanguageToolClient add-ons, behind one contract each add-on implements",
   "license": "LGPL-3.0-or-later",
   "author": "Adrien Kara",
